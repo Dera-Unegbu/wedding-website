@@ -1,0 +1,11 @@
+@charset "utf-8";
+
+#invite-fallback { display: none; }
+
+html[data-invite-fallback] #invite-fallback { display: block; }
+
+html[data-invite-fallback] #invite-experience { display: none !important; }
+
+html[data-invite-fallback], html[data-invite-fallback] body { overflow: auto !important; }
+
+html[data-invite-fallback="unsupported"] #invite-fallback-open { display: none; }
