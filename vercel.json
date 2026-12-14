@@ -1,0 +1,9 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "inviteeq.com",
+  "functions": {
+    "api/rsvp.mjs": {
+      "maxDuration": 10
+    }
+  }
+}

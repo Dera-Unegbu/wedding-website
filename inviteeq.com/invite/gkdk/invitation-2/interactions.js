@@ -1,7 +1,7 @@
 (() => {
   const invitationConfig = window.WEDDING_INVITATION_CONFIG || {};
-  const SCRIPT_URL = invitationConfig.scriptUrl || "";
   const WHATSAPP_HOST_NUMBER = invitationConfig.whatsappNumber || "";
+  const RSVP_ENDPOINT = "/api/rsvp";
   const weddingTime = new Date("2027-01-26T08:00:00+05:30").getTime();
   const clock = document.querySelector(".JvXi-a_clock");
   const clockValues = clock
@@ -302,12 +302,6 @@
       return;
     }
 
-    if (!SCRIPT_URL) {
-      formStatus.textContent =
-        "Online RSVPs are not configured. Please use WhatsApp or contact the couple.";
-      return;
-    }
-
     if (honeypotInput && honeypotInput.value.trim()) {
       formStatus.textContent = "We could not process this RSVP. Please try again.";
       return;
@@ -318,26 +312,22 @@
     formStatus.textContent = "Sending your RSVP...";
 
     try {
-      const response = await fetch(SCRIPT_URL, {
+      const response = await fetch(RSVP_ENDPOINT, {
         method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(formData),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...formData,
+          website: honeypotInput ? honeypotInput.value.trim() : "",
+        }),
       });
 
-      if (response.type === "opaque") {
-        formStatus.textContent =
-          "Your RSVP request was sent, but this browser cannot confirm it was recorded. Please contact the couple if you do not receive a reply.";
-        return;
-      }
-
-      if (!response.ok) {
-        throw new Error(`RSVP endpoint returned HTTP ${response.status}.`);
-      }
-
-      const result = await response.json();
-      if (result.success !== true) {
-        throw new Error(result.error || "The RSVP endpoint did not confirm the submission.");
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result || result.success !== true) {
+        throw new Error(
+          result && result.error
+            ? result.error
+            : `RSVP endpoint returned HTTP ${response.status}.`,
+        );
       }
 
       formStatus.textContent = "Thank you! Your RSVP has been recorded.";
