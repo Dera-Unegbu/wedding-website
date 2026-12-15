@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Reusable Wedding Invitation Components</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --wi-cream: hsl(38 50% 95%);
+        --wi-brown: hsl(25 30% 18%);
+        --wi-rose: hsl(348 60% 50%);
+        --wi-deep-rose: hsl(348 65% 35%);
+        --wi-sage: hsl(95 22% 65%);
+        --wi-deep-sage: hsl(95 25% 45%);
+        --wi-soft-sage: hsl(95 30% 88%);
+        --wi-gold: hsl(36 55% 55%);
+        --wi-soft-gold: hsl(36 60% 75%);
+        --wi-gold-gradient: linear-gradient(
+          135deg,
+          hsl(36 60% 75%),
+          hsl(36 55% 55%) 45%,
+          hsl(40 70% 80%) 60%,
+          hsl(36 55% 50%)
+        );
+        --wi-shadow: 0 10px 30px -12px hsl(25 30% 18% / 25%);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--wi-cream);
+        color: var(--wi-brown);
+        font-family: Georgia, "Times New Roman", serif;
+      }
+
+      .wi-cover {
+        position: fixed;
+        inset: 0;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        padding: 24px;
+        background: linear-gradient(135deg, hsl(95 30% 88%), hsl(95 22% 72%));
+        transition: opacity 900ms ease;
+      }
+
+      .wi-cover.is-opening {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .wi-cover.is-hidden {
+        display: none;
+      }
+
+      .wi-flower {
+        position: absolute;
+        font-size: 2.25rem;
+        animation: wi-drift 6s ease-in-out infinite;
+      }
+
+      .wi-flower--tl { top: 24px; left: 24px; }
+      .wi-flower--tr { top: 24px; right: 24px; animation-delay: -2s; }
+      .wi-flower--bl { bottom: 24px; left: 24px; animation-delay: -4s; }
+      .wi-flower--br { right: 24px; bottom: 24px; animation-delay: -1s; }
+
+      .wi-envelope-button {
+        position: relative;
+        width: min(100%, 448px);
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        filter: drop-shadow(0 18px 25px hsl(25 30% 18% / 30%));
+        transition: transform 500ms ease;
+      }
+
+      .wi-envelope-button:hover {
+        transform: scale(1.04);
+      }
+
+      .wi-envelope-button img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .wi-seal {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        display: grid;
+        width: 80px;
+        height: 80px;
+        place-items: center;
+        overflow: hidden;
+        border: 2px solid var(--wi-soft-gold);
+        border-radius: 50%;
+        background: var(--wi-gold-gradient);
+        box-shadow: var(--wi-shadow);
+        color: var(--wi-brown);
+        font-size: 1.5rem;
+        font-weight: 700;
+        transform: translate(-50%, -50%);
+        animation: wi-seal-pulse 2.4s ease-in-out infinite;
+      }
+
+      .wi-seal::after {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(
+          110deg,
+          transparent 35%,
+          hsl(0 0% 100% / 55%) 50%,
+          transparent 65%
+        );
+        background-size: 200% 100%;
+        content: "";
+        animation: wi-shimmer 3s linear infinite;
+      }
+
+      .wi-cover-copy {
+        margin-top: 24px;
+        text-align: center;
+        color: var(--wi-deep-sage);
+        transition: opacity 500ms ease;
+      }
+
+      .wi-cover.is-opening .wi-cover-copy {
+        opacity: 0;
+      }
+
+      .wi-cover-title {
+        margin: 0;
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        font-size: clamp(2.5rem, 8vw, 3.75rem);
+        font-weight: 400;
+      }
+
+      .wi-cover-instruction {
+        margin: 8px 0 0;
+        font-size: 1.125rem;
+        font-style: italic;
+      }
+
+      .wi-page {
+        display: none;
+        min-height: 100vh;
+        padding: 64px 20px;
+      }
+
+      .wi-page.is-visible {
+        display: block;
+        animation: wi-fade-in 700ms ease both;
+      }
+
+      .wi-section {
+        width: min(100%, 1056px);
+        margin: 0 auto 72px;
+        text-align: center;
+      }
+
+      .wi-heading {
+        margin: 0;
+        color: var(--wi-deep-rose);
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        font-size: clamp(2.75rem, 7vw, 4rem);
+        font-weight: 400;
+      }
+
+      .wi-divider {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin: 12px auto 28px;
+        color: var(--wi-gold);
+      }
+
+      .wi-divider::before,
+      .wi-divider::after {
+        width: 64px;
+        height: 1px;
+        background: var(--wi-gold);
+        content: "";
+      }
+
+      .wi-scratch-card {
+        position: relative;
+        width: min(100%, 448px);
+        height: 128px;
+        margin: 0 auto;
+        overflow: hidden;
+        border: 1px solid var(--wi-soft-gold);
+        border-radius: 16px;
+        background: var(--wi-cream);
+        box-shadow: var(--wi-shadow);
+      }
+
+      .wi-scratch-underlay {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .wi-scratch-label,
+      .wi-map-label {
+        color: var(--wi-deep-sage);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.75rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+      }
+
+      .wi-date {
+        margin: 6px 0 0;
+        color: var(--wi-deep-rose);
+        font-family: "Brush Script MT", "Segoe Script", cursive;
+        font-size: clamp(1.75rem, 5vw, 2.25rem);
+      }
+
+      .wi-scratch-canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+        cursor: crosshair;
+        transition: opacity 500ms ease;
+      }
+
+      .wi-scratch-canvas.is-cleared {
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      .wi-countdown {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin: 24px auto 0;
+        opacity: 0;
+        transform: translateY(12px);
+        transition: opacity 500ms ease, transform 500ms ease;
+      }
+
+      .wi-countdown.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .wi-countdown-box {
+        display: flex;
+        width: 76px;
+        height: 76px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--wi-soft-gold);
+        border-radius: 14px;
+        background: var(--wi-cream);
+        box-shadow: var(--wi-shadow);
+      }
+
+      .wi-countdown-value {
+        color: var(--wi-deep-rose);
+        font-size: 1.5rem;
+        font-weight: 700;
+      }
+
+      .wi-countdown-unit {
+        margin-top: 3px;
+        color: var(--wi-deep-sage);
+        font-size: 0.58rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .wi-map-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+        text-align: left;
+      }
+
+      .wi-map-card {
+        overflow: hidden;
+        border: 1px solid var(--wi-soft-gold);
+        border-radius: 16px;
+        background: var(--wi-cream);
+        box-shadow: var(--wi-shadow);
+      }
+
+      .wi-map-copy {
+        min-height: 118px;
+        padding: 20px;
+      }
+
+      .wi-map-name {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+      }
+
+      .wi-map-address {
+        margin: 8px 0 0;
+        font-size: 1rem;
+        font-style: italic;
+        line-height: 1.5;
+      }
+
+      .wi-map-frame {
+        display: block;
+        width: 100%;
+        height: 320px;
+        border: 0;
+      }
+
+      .wi-map-action {
+        display: flex;
+        width: fit-content;
+        align-items: center;
+        justify-content: center;
+        margin: 18px auto;
+        padding: 12px 24px;
+        border-radius: 999px;
+        background: var(--wi-gold-gradient);
+        box-shadow: var(--wi-shadow);
+        color: var(--wi-brown);
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: transform 180ms ease;
+      }
+
+      .wi-map-action:hover {
+        transform: scale(1.04);
+      }
+
+      @keyframes wi-drift {
+        0%, 100% { transform: translate(0, 0) rotate(0); }
+        50% { transform: translate(8px, -10px) rotate(8deg); }
+      }
+
+      @keyframes wi-seal-pulse {
+        0%, 100% { scale: 1; }
+        50% { scale: 1.07; }
+      }
+
+      @keyframes wi-shimmer {
+        from { background-position: -150% 0; }
+        to { background-position: 250% 0; }
+      }
+
+      @keyframes wi-fade-in {
+        from { opacity: 0; transform: translateY(-18px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @media (max-width: 700px) {
+        .wi-page { padding: 48px 16px; }
+        .wi-map-grid { grid-template-columns: 1fr; }
+        .wi-map-copy { min-height: 0; }
+        .wi-map-frame { height: 280px; }
+        .wi-countdown { gap: 7px; }
+        .wi-countdown-box { width: min(21vw, 70px); height: min(21vw, 70px); }
+        .wi-countdown-value { font-size: 1.25rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section class="wi-cover" id="wi-cover" aria-label="Wedding invitation cover">
+      <span class="wi-flower wi-flower--tl" aria-hidden="true">🌸</span>
+      <span class="wi-flower wi-flower--tr" aria-hidden="true">🌼</span>
+      <span class="wi-flower wi-flower--bl" aria-hidden="true">🌿</span>
+      <span class="wi-flower wi-flower--br" aria-hidden="true">🌿</span>
+      <button class="wi-envelope-button" id="wi-open" type="button" aria-label="Open your invitation">
+        <img src="../assets/envelope.webp" alt="Sage green floral envelope" />
+        <span class="wi-seal" id="wi-initials">AS</span>
+      </button>
+      <div class="wi-cover-copy">
+        <h1 class="wi-cover-title">You're Invited</h1>
+        <p class="wi-cover-instruction">Tap the envelope to open your invitation</p>
+      </div>
+    </section>
+
+    <main class="wi-page" id="wi-page">
+      <section class="wi-section" aria-labelledby="wi-date-heading">
+        <h2 class="wi-heading" id="wi-date-heading">Save the Date</h2>
+        <div class="wi-divider" aria-hidden="true">❀</div>
+        <div class="wi-scratch-card">
+          <div class="wi-scratch-underlay">
+            <span class="wi-scratch-label">Save the Date</span>
+            <p class="wi-date" id="wi-date-text">24th - 26th January, 2027</p>
+          </div>
+          <canvas class="wi-scratch-canvas" id="wi-scratch" aria-label="Scratch to reveal the date"></canvas>
+        </div>
+        <div class="wi-countdown" id="wi-countdown" aria-live="polite" data-target="2027-01-26T19:00:00+05:30">
+          <div class="wi-countdown-box"><span class="wi-countdown-value" data-unit="days">00</span><span class="wi-countdown-unit">Days</span></div>
+          <div class="wi-countdown-box"><span class="wi-countdown-value" data-unit="hours">00</span><span class="wi-countdown-unit">Hours</span></div>
+          <div class="wi-countdown-box"><span class="wi-countdown-value" data-unit="minutes">00</span><span class="wi-countdown-unit">Minutes</span></div>
+          <div class="wi-countdown-box"><span class="wi-countdown-value" data-unit="seconds">00</span><span class="wi-countdown-unit">Seconds</span></div>
+        </div>
+      </section>
+
+      <section class="wi-section" aria-labelledby="wi-venues-heading">
+        <p class="wi-map-label">Venue</p>
+        <h2 class="wi-heading" id="wi-venues-heading">Where We Celebrate</h2>
+        <div class="wi-divider" aria-hidden="true">❀</div>
+        <div class="wi-map-grid">
+          <article class="wi-map-card">
+            <div class="wi-map-copy">
+              <h3 class="wi-map-name">The Pristine Hotel</h3>
+              <p class="wi-map-address">111/18 A, GT Rd, Harsh Nagar, Kanpur, Uttar Pradesh, 208012, India</p>
+            </div>
+            <iframe
+              class="wi-map-frame"
+              title="Map of The Pristine Hotel"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2938.9786129141467!2d80.30925957452372!3d26.474513676910945!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399c39e0c208a76f%3A0xf8abe18b0b959280!2sThe%20Pristine%20Hotel!5e1!3m2!1sen!2sae!4v1797365863434!5m2!1sen!2sae"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+            <a class="wi-map-action" href="https://www.google.com/maps/dir/?api=1&destination=26.474513676910945%2C80.30925957452372" target="_blank" rel="noreferrer">Get Directions</a>
+          </article>
+
+          <article class="wi-map-card">
+            <div class="wi-map-copy">
+              <h3 class="wi-map-name">Lav Kush Vatika</h3>
+              <p class="wi-map-address">H796+9WW, Resor Rd, New Kanpur city, Uttar Pradesh, 209217, India</p>
+            </div>
+            <iframe
+              class="wi-map-frame"
+              title="Map of Lav Kush Vatika"
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2936.561657140525!2d80.262503!3d26.568968599999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x399c31982c1dd013%3A0xfd4e3bc701f0d566!2sLav%20Kush%20Vatika!5e1!3m2!1sen!2sae!4v1797366043236!5m2!1sen!2sae"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+            <a class="wi-map-action" href="https://www.google.com/maps/dir/?api=1&destination=26.5689686%2C80.262503" target="_blank" rel="noreferrer">Get Directions</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const cover = document.getElementById("wi-cover");
+      const openButton = document.getElementById("wi-open");
+      const page = document.getElementById("wi-page");
+      const scratchCanvas = document.getElementById("wi-scratch");
+      const countdown = document.getElementById("wi-countdown");
+      const scratchContext = scratchCanvas.getContext("2d");
+      let isScratching = false;
+      let scratchMoves = 0;
+      let revealed = false;
+      let countdownTimer;
+
+      function paintScratchLayer() {
+        const bounds = scratchCanvas.getBoundingClientRect();
+        const pixelRatio = window.devicePixelRatio || 1;
+        scratchCanvas.width = Math.round(bounds.width * pixelRatio);
+        scratchCanvas.height = Math.round(bounds.height * pixelRatio);
+        scratchContext.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+        const gold = scratchContext.createLinearGradient(0, 0, bounds.width, bounds.height);
+        gold.addColorStop(0, "#E9C98A");
+        gold.addColorStop(0.45, "#C9973F");
+        gold.addColorStop(0.6, "#F3DDA6");
+        gold.addColorStop(1, "#B9873A");
+        scratchContext.globalCompositeOperation = "source-over";
+        scratchContext.fillStyle = gold;
+        scratchContext.fillRect(0, 0, bounds.width, bounds.height);
+        scratchContext.fillStyle = "#5a3d1a";
+        scratchContext.font = "600 15px Georgia, serif";
+        scratchContext.textAlign = "center";
+        scratchContext.textBaseline = "middle";
+        scratchContext.fillText("✦ SCRATCH TO REVEAL ✦", bounds.width / 2, bounds.height / 2);
+      }
+
+      function revealDate() {
+        if (revealed) return;
+        revealed = true;
+        scratchCanvas.classList.add("is-cleared");
+        countdown.classList.add("is-visible");
+        updateCountdown();
+        countdownTimer = window.setInterval(updateCountdown, 1000);
+      }
+
+      function scratchAt(event) {
+        if (!isScratching || revealed) return;
+        const bounds = scratchCanvas.getBoundingClientRect();
+        const pixelRatio = window.devicePixelRatio || 1;
+        scratchContext.globalCompositeOperation = "destination-out";
+        scratchContext.beginPath();
+        scratchContext.arc(
+          event.clientX - bounds.left,
+          event.clientY - bounds.top,
+          24,
+          0,
+          Math.PI * 2
+        );
+        scratchContext.fill();
+
+        if (++scratchMoves % 6 === 0) {
+          const pixels = scratchContext.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+          let transparentPixels = 0;
+          let sampledPixels = 0;
+          for (let alphaIndex = 3; alphaIndex < pixels.length; alphaIndex += 16) {
+            sampledPixels++;
+            if (pixels[alphaIndex] === 0) transparentPixels++;
+          }
+          if (transparentPixels / sampledPixels > 0.18) revealDate();
+        }
+      }
+
+      function updateCountdown() {
+        const target = new Date(countdown.dataset.target).getTime();
+        const difference = Math.max(0, target - Date.now());
+        const values = {
+          days: Math.floor(difference / 86400000),
+          hours: Math.floor(difference / 3600000) % 24,
+          minutes: Math.floor(difference / 60000) % 60,
+          seconds: Math.floor(difference / 1000) % 60,
+        };
+        for (const [unit, value] of Object.entries(values)) {
+          countdown.querySelector(`[data-unit="${unit}"]`).textContent = String(value).padStart(2, "0");
+        }
+      }
+
+      openButton.addEventListener("click", () => {
+        if (cover.classList.contains("is-opening")) return;
+        cover.classList.add("is-opening");
+        window.setTimeout(() => {
+          cover.classList.add("is-hidden");
+          page.classList.add("is-visible");
+          paintScratchLayer();
+        }, 900);
+      });
+
+      scratchCanvas.addEventListener("pointerdown", (event) => {
+        isScratching = true;
+        scratchCanvas.setPointerCapture(event.pointerId);
+        scratchAt(event);
+      });
+      scratchCanvas.addEventListener("pointermove", scratchAt);
+      scratchCanvas.addEventListener("pointerup", () => { isScratching = false; });
+      scratchCanvas.addEventListener("pointercancel", () => { isScratching = false; });
+      window.addEventListener("resize", () => {
+        if (page.classList.contains("is-visible") && !revealed) paintScratchLayer();
+      });
+      window.addEventListener("pagehide", () => window.clearInterval(countdownTimer));
+    </script>
+  </body>
+</html>
