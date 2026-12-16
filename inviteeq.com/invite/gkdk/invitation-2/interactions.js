@@ -19,9 +19,9 @@
         padding: 28px 20px;
         background: radial-gradient(circle at 50% 42%, #f8efdc, #b9c9ad 82%);
         perspective: 1200px;
-        transition: opacity 950ms ease, visibility 950ms ease;
+        transition: opacity 1100ms ease, visibility 1100ms ease;
       }
-      .wi-cover.is-opening { visibility: hidden; opacity: 0; pointer-events: none; }
+      .wi-cover.is-fading { visibility: hidden; opacity: 0; pointer-events: none; }
       .wi-cover-card {
         position: relative;
         display: block;
@@ -62,7 +62,7 @@
       .wi-cover-names {
         margin: 0;
         color: #8e3c2a;
-        font: 400 clamp(2.7rem, 11vw, 4.1rem)/1.08 "Brush Script MT", "Segoe Script", cursive;
+        font: 400 clamp(2.2rem, 9vw, 3.4rem)/1.08 "Brush Script MT", "Segoe Script", cursive;
       }
       .wi-cover-ampersand {
         display: block;
@@ -140,7 +140,7 @@
       .JvXi-a_sceneArt { background: #e8ddcb; }
       .JvXi-a_sceneArt img { object-position: center 30%; }
       .JvXi-a_cardDate { font-size: clamp(1rem, 3cqw, 1.25rem) !important; letter-spacing: 0.08em; }
-      .JvXi-a_cardName { font-size: min(11.5cqw, 52px) !important; line-height: 1.1 !important; }
+      .JvXi-a_cardName { font-size: min(10cqw, 46px) !important; line-height: 1.1 !important; }
       .JvXi-a_cardFacts { row-gap: 1.2rem; }
       .JvXi-a_cardFacts dt { margin-bottom: 0.4rem; font-size: clamp(0.7rem, 2.5cqw, 0.85rem) !important; }
       .JvXi-a_cardFacts dd { font-size: clamp(1rem, 3cqw, 1.2rem) !important; line-height: 1.65; }
@@ -171,7 +171,7 @@
       .wi-scratch-value { color: #8e3c2a; font-size: 1.3rem; font-weight: 700; }
       .wi-scratch-caption { margin-top: 3px; color: #65764f; font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; }
       .wi-gallery-count { min-width: 4.5em; text-align: center; }
-      .JvXi-a_heroName { font-size: clamp(2.8rem, 10vw, 6.5rem) !important; line-height: 1.15 !important; }
+      .JvXi-a_heroName { font-size: clamp(2.5rem, 8vw, 5.5rem) !important; line-height: 1.15 !important; }
       .JvXi-a_eventsIntro, .JvXi-a_storyAct p, .JvXi-a_factBody { line-height: 1.8 !important; }
       .JvXi-a_eventsIntro { font-size: clamp(1.1rem, 4.8cqw, 1.55rem) !important; }
       .JvXi-a_factsHeading { font-size: clamp(2.5rem, 7vw, 4rem) !important; }
@@ -219,10 +219,16 @@
       if (coverOpened) return;
       coverOpened = true;
       cover.classList.add("is-opening");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const revealDuration = reducedMotion ? 50 : 1200;
+      const fadeDuration = reducedMotion ? 50 : 1100;
       window.setTimeout(() => {
-        cover.remove();
-        document.body.style.overflow = originalOverflow;
-      }, 900);
+        cover.classList.add("is-fading");
+        window.setTimeout(() => {
+          cover.remove();
+          document.body.style.overflow = originalOverflow;
+        }, fadeDuration);
+      }, revealDuration);
     };
     cover.querySelector("#wi-open-invitation").addEventListener("click", openCover);
     cover.addEventListener("wheel", (event) => {
@@ -721,12 +727,10 @@
   }
 
   const canonicalLink = document.querySelector('link[rel="canonical"]');
-  const isLocalHost = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-  const shareUrl = new URL(
-    isLocalHost && canonicalLink ? canonicalLink.href : window.location.href,
-  );
-  shareUrl.search = "";
-  shareUrl.hash = "";
+  const shareUrl = new URL("/invite", window.location.origin);
+  if (canonicalLink) canonicalLink.href = shareUrl.href;
+  const openGraphUrl = document.querySelector('meta[property="og:url"]');
+  if (openGraphUrl) openGraphUrl.content = shareUrl.href;
 
   const invitationTitle = "Saumya Misra & Archit Sharma";
   const invitationMessage = `You're invited to ${invitationTitle}! ${shareUrl.href}`;

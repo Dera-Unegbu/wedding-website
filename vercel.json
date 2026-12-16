@@ -5,5 +5,15 @@
     "api/rsvp.mjs": {
       "maxDuration": 10
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/invite",
+      "destination": "/invite/gkdk/invitation-2/"
+    },
+    {
+      "source": "/invite/",
+      "destination": "/invite/gkdk/invitation-2/"
+    }
+  ]
 }
