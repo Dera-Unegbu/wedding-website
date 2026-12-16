@@ -18,45 +18,46 @@
         overflow-y: auto;
         padding: 28px 20px;
         background: radial-gradient(circle at 50% 42%, #f8efdc, #b9c9ad 82%);
-        transition: opacity 850ms ease, visibility 850ms ease;
+        perspective: 1200px;
+        transition: opacity 950ms ease, visibility 950ms ease;
       }
       .wi-cover.is-opening { visibility: hidden; opacity: 0; pointer-events: none; }
       .wi-cover-card {
         position: relative;
-        display: grid;
-        width: min(100%, 470px);
-        min-height: 580px;
-        align-content: center;
-        justify-items: center;
-        padding: 52px 32px;
-        border: 1px solid #c9a458;
-        border-radius: 240px 240px 24px 24px;
-        background: linear-gradient(160deg, #fffaf0, #f3e5c7);
-        box-shadow: 0 24px 70px #33271945, inset 0 0 0 9px #fffaf0, inset 0 0 0 10px #d9c28f;
-        color: #5f250f;
+        display: block;
+        width: min(100%, 520px);
+        height: min(58svh, 390px);
+        min-height: 300px;
+        padding: 0;
+        border: 1px solid #8e9b78;
+        border-radius: 14px 14px 22px 22px;
+        background: linear-gradient(145deg, #dce3cc, #aebd9c);
+        box-shadow: 0 24px 70px #33271945, inset 0 0 0 8px #f8efdc;
         cursor: pointer;
-        text-align: center;
+        transform-style: preserve-3d;
         animation: wi-card-arrive 1s ease both;
       }
-      .wi-cover-card::before, .wi-cover-card::after {
+      .wi-envelope-letter {
         position: absolute;
-        width: 1px;
-        height: 68px;
-        background: linear-gradient(transparent, #c9a458, transparent);
-        content: "";
+        inset: 10% 12%;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        border: 1px solid #d9c28f;
+        border-radius: 8px;
+        background: #fffaf0;
+        box-shadow: 0 8px 24px #33271924;
+        color: #5f250f;
+        text-align: center;
+        transform: translateY(23%);
+        transition: transform 850ms cubic-bezier(.2,.7,.25,1);
+        z-index: 1;
       }
-      .wi-cover-card::before { top: 28px; left: 50%; }
-      .wi-cover-card::after { bottom: 28px; left: 50%; }
-      .wi-cover-kicker, .wi-cover-hint {
+      .wi-cover-kicker {
         color: #65764f;
         font: 600 0.8rem/1.5 Georgia, "Times New Roman", serif;
         letter-spacing: 0.22em;
         text-transform: uppercase;
-      }
-      .wi-cover-flower {
-        margin: 22px 0 10px;
-        color: #b0843a;
-        font-size: 2rem;
       }
       .wi-cover-names {
         margin: 0;
@@ -69,13 +70,61 @@
         color: #b0843a;
         font-size: 0.7em;
       }
-      .wi-cover-date {
-        margin: 24px 0 0;
-        color: #5f250f;
-        font: 600 1rem/1.6 Georgia, "Times New Roman", serif;
-        letter-spacing: 0.13em;
+      .wi-envelope-flap {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 62%;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        background: linear-gradient(145deg, #cbd6b8, #9eaf8a);
+        transform-origin: 50% 0;
+        transition: transform 850ms cubic-bezier(.2,.7,.25,1);
+        backface-visibility: hidden;
+        z-index: 4;
       }
-      .wi-cover-hint { margin: 34px 0 0; letter-spacing: 0.12em; }
+      .wi-envelope-flap::after {
+        position: absolute;
+        inset: 0;
+        clip-path: polygon(0 0, 100% 0, 50% 100%);
+        border-bottom: 1px solid #8e9b78;
+        content: "";
+      }
+      .wi-envelope-front {
+        position: absolute;
+        inset: 0;
+        clip-path: polygon(0 46%, 50% 78%, 100% 46%, 100% 100%, 0 100%);
+        background: linear-gradient(145deg, #dce3cc, #b9c9a6);
+        pointer-events: none;
+        z-index: 3;
+      }
+      .wi-envelope-seal {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        display: grid;
+        width: 56px;
+        height: 56px;
+        place-items: center;
+        border: 2px solid #e8d6a8;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #c9a458, #a8782c);
+        box-shadow: 0 3px 12px #33271940;
+        color: #fffaf0;
+        font-size: 1.5rem;
+        transform: translate(-50%, -50%);
+        transition: opacity 250ms ease;
+        z-index: 5;
+      }
+      .wi-cover-hint {
+        margin: 22px 0 0;
+        color: #5f250f;
+        font: 600 0.8rem/1.5 Georgia, "Times New Roman", serif;
+        letter-spacing: 0.12em;
+        text-align: center;
+        text-transform: uppercase;
+      }
+      .wi-cover.is-opening .wi-envelope-flap { transform: rotateX(180deg); }
+      .wi-cover.is-opening .wi-envelope-letter { transform: translateY(-43%); }
+      .wi-cover.is-opening .wi-envelope-seal { opacity: 0; }
       @keyframes wi-card-arrive {
         from { opacity: 0; transform: translateY(20px) scale(0.98); }
         to { opacity: 1; transform: translateY(0) scale(1); }
@@ -130,7 +179,10 @@
       .JvXi-a_rsvpCard { padding: clamp(24px, 5vw, 48px) !important; }
       .JvXi-a_rsvpHead h2 { font-size: clamp(2.25rem, 7vw, 3.5rem) !important; }
       @media (max-width: 700px) {
-        .wi-cover-card { min-height: 510px; padding: 42px 25px; }
+        .wi-cover-card { height: min(52svh, 340px); min-height: 280px; }
+        .wi-envelope-letter { inset: 9% 8%; }
+        .wi-envelope-seal { width: 48px; height: 48px; }
+        .wi-cover-hint { margin-top: 16px; }
         .wi-map-grid { grid-template-columns: 1fr; }
         .wi-map-copy { min-height: 0; }
         .wi-map-frame { height: 270px; }
@@ -138,7 +190,7 @@
         .wi-scratch-unit { width: min(21vw, 68px); }
       }
       @media (prefers-reduced-motion: reduce) {
-        .wi-cover, .wi-cover-card, .wi-scratch-canvas, .wi-scratch-countdown { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+        .wi-cover, .wi-cover-card, .wi-envelope-flap, .wi-envelope-letter, .wi-envelope-seal, .wi-scratch-canvas, .wi-scratch-countdown { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       }
     `;
     document.head.append(styles);
@@ -148,12 +200,16 @@
     cover.setAttribute("aria-label", "Wedding invitation cover");
     cover.innerHTML = `
       <button class="wi-cover-card" id="wi-open-invitation" type="button" aria-label="Open the wedding invitation for Saumya and Archit">
-        <span class="wi-cover-kicker">Wedding Invitation</span>
-        <span class="wi-cover-flower" aria-hidden="true">❀</span>
-        <span class="wi-cover-names">Saumya<span class="wi-cover-ampersand">&amp;</span>Archit</span>
-        <span class="wi-cover-date">24 - 27 JANUARY 2027<br>Kanpur, India</span>
-        <span class="wi-cover-hint">Tap or scroll to open</span>
+        <span class="wi-envelope-letter">
+          <span class="wi-cover-kicker">Wedding Invitation</span>
+          <span class="wi-cover-names">Saumya<span class="wi-cover-ampersand">&amp;</span>Archit</span>
+          <span class="wi-cover-kicker">24 - 27 January 2027 · Kanpur</span>
+        </span>
+        <span class="wi-envelope-front" aria-hidden="true"></span>
+        <span class="wi-envelope-flap" aria-hidden="true"></span>
+        <span class="wi-envelope-seal" aria-hidden="true">❀</span>
       </button>
+      <p class="wi-cover-hint">Tap the envelope or scroll to open</p>
     `;
     document.body.prepend(cover);
     const originalOverflow = document.body.style.overflow;
@@ -170,7 +226,7 @@
     };
     cover.querySelector("#wi-open-invitation").addEventListener("click", openCover);
     cover.addEventListener("wheel", (event) => {
-      if (event.deltaY > 8) openCover();
+      if (Math.abs(event.deltaY) > 8) openCover();
     }, { passive: true });
     let touchStartY = null;
     cover.addEventListener("touchstart", (event) => {
@@ -178,7 +234,7 @@
     }, { passive: true });
     cover.addEventListener("touchend", (event) => {
       const touchEndY = event.changedTouches[0]?.clientY;
-      if (touchStartY !== null && touchEndY !== undefined && touchStartY - touchEndY > 32) {
+      if (touchStartY !== null && touchEndY !== undefined && Math.abs(touchStartY - touchEndY) > 32) {
         openCover();
       }
       touchStartY = null;
@@ -200,6 +256,7 @@
       },
     };
 
+    const auspiciousCardImage = localAsset("couple-illustration.jpeg");
     const eventData = [
       {
         id: "tilak",
@@ -208,7 +265,7 @@
         description: "A warm beginning to our wedding celebrations",
         time: ["02:00 PM"],
         venue: venues.pristine,
-        image: localAsset("couple-illustration.jpeg"),
+        image: auspiciousCardImage,
         alt: "Illustrated portrait of Saumya and Archit in wedding attire",
       },
       {
@@ -219,8 +276,8 @@
         outfit: "Outfit: Shimmery & Glittery",
         time: ["07:00 PM onwards"],
         venue: venues.pristine,
-        image: localAsset("couple-portrait.jpeg"),
-        alt: "Saumya and Archit together",
+        image: auspiciousCardImage,
+        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
       },
       {
         id: "haldi",
@@ -230,8 +287,8 @@
         outfit: "Outfit: Light Yellow and Green",
         time: ["09:00 AM"],
         venue: venues.vatika,
-        image: localAsset("saumya-portrait.jpeg"),
-        alt: "Saumya in a purple embroidered outfit",
+        image: auspiciousCardImage,
+        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
       },
       {
         id: "vachanam",
@@ -240,8 +297,8 @@
         description: "The wedding celebration",
         time: ["Baraat Procession - 5:30 PM", "Jaimala - 9:00 PM", "WEDNESDAY, 27 JAN 2027 · Vidai - 8:00 AM"],
         venue: venues.vatika,
-        image: localAsset("archit-portrait.jpeg"),
-        alt: "Archit in an embroidered ivory sherwani",
+        image: auspiciousCardImage,
+        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
       },
     ];
 
@@ -491,40 +548,33 @@
     const track = carousel && carousel.querySelector(".JvXi-a_track");
     const nav = carousel && carousel.querySelector(".JvXi-a_carouselNav");
     if (track && nav) {
-      const existingImages = Array.from(track.querySelectorAll(".JvXi-a_slide img"));
-      const existingPhotos = [];
-      existingImages.forEach((image) => {
-        const src = image.getAttribute("src");
-        if (src && !existingPhotos.some((photo) => photo.src === src)) {
-          existingPhotos.push({ src, alt: "A wedding portrait of Saumya and Archit" });
-        }
-      });
       const newPhotos = [
-        { src: localAsset("couple-illustration.jpeg"), alt: "Illustrated portrait of Saumya and Archit" },
-        { src: localAsset("saumya-portrait.jpeg"), alt: "Saumya in a purple embroidered outfit" },
         { src: localAsset("couple-portrait.jpeg"), alt: "Saumya and Archit together" },
+        { src: localAsset("saumya-portrait.jpeg"), alt: "Saumya in a purple embroidered outfit" },
         { src: localAsset("archit-portrait.jpeg"), alt: "Archit in an embroidered ivory sherwani" },
       ];
-      const photos = [...existingPhotos.slice(0, 3), ...newPhotos];
       const slideTemplate = track.querySelector(".JvXi-a_slide");
       if (!slideTemplate) {
         console.error("Could not update the photo carousel: its slide template is missing.");
       } else {
-        const slides = photos.map((photo, index) => {
-          const slide = slideTemplate.cloneNode(true);
-          const image = slide.querySelector("img");
-          const button = slide.querySelector(".JvXi-a_slidePhoto");
-          image.src = photo.src;
-          image.alt = photo.alt;
-          image.removeAttribute("srcset");
-          image.removeAttribute("sizes");
-          image.loading = "lazy";
-          image.decoding = "async";
-          button.setAttribute("aria-label", `Photo ${index + 1}: ${photo.alt}`);
-          slide.setAttribute("aria-hidden", "true");
-          slide.querySelector(".JvXi-a_slideCaption")?.remove();
-          return slide;
-        });
+        const photoCount = newPhotos.length;
+        const slides = Array.from({ length: 3 }, () =>
+          newPhotos.map((photo, photoIndex) => {
+            const slide = slideTemplate.cloneNode(true);
+            const image = slide.querySelector("img");
+            const button = slide.querySelector(".JvXi-a_slidePhoto");
+            image.src = photo.src;
+            image.alt = photo.alt;
+            image.removeAttribute("srcset");
+            image.removeAttribute("sizes");
+            image.loading = "lazy";
+            image.decoding = "async";
+            button.setAttribute("aria-label", `Photo ${photoIndex + 1}: ${photo.alt}`);
+            slide.setAttribute("aria-hidden", "true");
+            slide.querySelector(".JvXi-a_slideCaption")?.remove();
+            return slide;
+          }),
+        ).flat();
         track.replaceChildren(...slides);
         const counter = nav.querySelector(".JvXi-a_carouselCount");
         counter?.setAttribute("aria-live", "polite");
@@ -533,6 +583,9 @@
         const previous = arrows.find((button) => button.getAttribute("aria-label") === "Previous photo");
         const next = arrows.find((button) => button.getAttribute("aria-label") === "Next photo");
         let activeIndex = 0;
+        const setTrackScrollBehavior = (behavior) => {
+          track.style.scrollBehavior = behavior;
+        };
 
         const setActiveSlide = () => {
           const trackBounds = track.getBoundingClientRect();
@@ -548,25 +601,46 @@
               closestIndex = index;
             }
           });
-          activeIndex = closestIndex;
+          activeIndex = closestIndex % photoCount;
           slides.forEach((slide, index) => {
-            const active = index === activeIndex;
+            const active = index === closestIndex;
             slide.toggleAttribute("data-active", active);
             slide.setAttribute("aria-hidden", String(!active));
             const button = slide.querySelector(".JvXi-a_slidePhoto");
             button.tabIndex = active ? 0 : -1;
           });
-          if (counter) counter.textContent = `${activeIndex + 1} / ${slides.length}`;
+          if (counter) counter.textContent = `${activeIndex + 1} / ${photoCount}`;
+
+          if (closestIndex < photoCount || closestIndex >= photoCount * 2) {
+            const pairedIndex = closestIndex < photoCount
+              ? closestIndex + photoCount
+              : closestIndex - photoCount;
+            setTrackScrollBehavior("auto");
+            track.scrollLeft +=
+              slides[pairedIndex].getBoundingClientRect().left -
+              slides[closestIndex].getBoundingClientRect().left;
+            window.requestAnimationFrame(() => setTrackScrollBehavior(""));
+          }
         };
 
         const goToSlide = (index) => {
-          const safeIndex = (index + slides.length) % slides.length;
-          slides[safeIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+          const safeIndex = (index + photoCount) % photoCount;
+          slides[photoCount + safeIndex].scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "center",
+          });
           activeIndex = safeIndex;
         };
         previous?.addEventListener("click", () => goToSlide(activeIndex - 1));
         next?.addEventListener("click", () => goToSlide(activeIndex + 1));
         track.addEventListener("scroll", () => window.requestAnimationFrame(setActiveSlide), { passive: true });
+        const trackBounds = track.getBoundingClientRect();
+        const initialSlideBounds = slides[photoCount].getBoundingClientRect();
+        track.scrollLeft +=
+          initialSlideBounds.left +
+          initialSlideBounds.width / 2 -
+          (trackBounds.left + track.clientWidth / 2);
         setActiveSlide();
       }
     }
