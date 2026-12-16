@@ -1,7 +1,4 @@
 (() => {
-  const invitationConfig = window.WEDDING_INVITATION_CONFIG || {};
-  const WHATSAPP_HOST_NUMBER = invitationConfig.whatsappNumber || "";
-  const RSVP_ENDPOINT = "/api/rsvp";
   const weddingTime = new Date("2027-01-26T08:00:00+05:30").getTime();
 
   const installInvitationEnhancements = () => {
@@ -802,196 +799,28 @@
     return;
   }
 
-  const nameInput = form.querySelector("#rsvp-name");
-  const phoneInput = form.querySelector("#rsvp-phone");
-  const messageInput = form.querySelector("#rsvp-message");
-  let emailInput = form.querySelector("#rsvp-email");
-  const honeypotInput = form.querySelector("#rsvp-website");
+  const jotformIframe = document.createElement("iframe");
+  jotformIframe.id = "JotFormIFrame-263488472023056";
+  jotformIframe.title = "RSVP for Saumya and Archit";
+  jotformIframe.src = "https://form.jotform.com/263488472023056";
+  jotformIframe.loading = "lazy";
+  jotformIframe.referrerPolicy = "strict-origin-when-cross-origin";
+  jotformIframe.setAttribute("allowtransparency", "true");
+  jotformIframe.setAttribute("scrolling", "yes");
+  jotformIframe.style.cssText = "width:100%;height:1000px;border:0;";
+  form.replaceWith(jotformIframe);
 
-  if (nameInput) {
-    nameInput.name = "name";
-  }
-
-  if (nameInput && !form.querySelector("#rsvp-email")) {
-    const emailGroup = document.createElement("div");
-    emailGroup.className = "space-y-1.5";
-
-    const emailLabel = document.createElement("label");
-    emailLabel.className = "text-sm font-medium";
-    emailLabel.htmlFor = "rsvp-email";
-    emailLabel.textContent = "Email address *";
-    emailLabel.style.color = "#5f250f";
-
-    emailInput = document.createElement("input");
-    emailInput.id = "rsvp-email";
-    emailInput.name = "email";
-    emailInput.type = "email";
-    emailInput.required = true;
-    emailInput.maxLength = 254;
-    emailInput.autocomplete = "email";
-    emailInput.placeholder = "Email address";
-    emailInput.className = nameInput.className;
-    emailInput.style.cssText = nameInput.style.cssText;
-
-    emailGroup.append(emailLabel, emailInput);
-    nameInput.parentElement.after(emailGroup);
-  }
-
-  if (emailInput) {
-    emailInput.name = "email";
-    emailInput.type = "email";
-    emailInput.required = true;
-  }
-
-  if (phoneInput) {
-    phoneInput.name = "phone";
-    phoneInput.required = false;
-    phoneInput.placeholder = "Contact number (optional)";
-    const phoneLabel = phoneInput.parentElement.querySelector("label");
-    if (phoneLabel) {
-      phoneLabel.textContent = "Phone (optional)";
-    }
-  }
-
-  if (messageInput) {
-    messageInput.name = "message";
-  }
-
-  const formStatus = document.createElement("p");
-  formStatus.className = "mt-3 text-sm";
-  formStatus.setAttribute("role", "status");
-  formStatus.setAttribute("aria-live", "polite");
-  formStatus.style.color = "#5f250f";
-  form.append(formStatus);
-
-  const attendanceButtons = Array.from(form.querySelectorAll("button[data-status]"));
-  const attendanceInput = document.createElement("input");
-  attendanceInput.type = "hidden";
-  attendanceInput.name = "attending";
-  form.append(attendanceInput);
-
-  attendanceButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      attendanceInput.value = button.dataset.status;
-      attendanceButtons.forEach((option) => {
-        const selected = option === button;
-        option.setAttribute("aria-pressed", String(selected));
-        option.style.background = selected ? "#ab5626" : "#fbeee2";
-        option.style.color = selected ? "#fff6ee" : "#5f250f";
-      });
-    });
-  });
-
-  const submitButton = form.querySelector('button[type="submit"]');
-  const whatsappButton = document.createElement("a");
-  whatsappButton.className = submitButton ? submitButton.className : "";
-  whatsappButton.textContent = "Send via WhatsApp";
-  whatsappButton.href = "#";
-  whatsappButton.target = "_blank";
-  whatsappButton.rel = "noopener noreferrer";
-  whatsappButton.style.background = "#25d366";
-  whatsappButton.style.color = "#ffffff";
-  whatsappButton.style.textDecoration = "none";
-  whatsappButton.style.marginTop = "0.5rem";
-
-  if (submitButton) {
-    submitButton.after(whatsappButton);
-  }
-
-  const getFormData = () => ({
-    name: nameInput.value.trim(),
-    attending: attendanceInput.value,
-    email: emailInput.value.trim(),
-    phone: phoneInput.value.trim() || "",
-    message: messageInput.value.trim() || "",
-  });
-
-  const requireAttendance = () => {
-    if (attendanceInput.value) {
-      return true;
-    }
-
-    formStatus.textContent = "Please choose whether you will attend.";
-    attendanceButtons[0]?.focus();
-    return false;
-  };
-
-  const getAttendanceLabel = (attending) =>
-    ({
-      YES: "Joyfully accepts",
-      MAYBE: "Might attend",
-      NO: "Regretfully declines",
-    })[attending];
-
-  whatsappButton.addEventListener("click", (event) => {
-    if (!form.reportValidity() || !requireAttendance()) {
-      event.preventDefault();
-      return;
-    }
-
-    if (!WHATSAPP_HOST_NUMBER) {
-      event.preventDefault();
-      formStatus.textContent = "WhatsApp is not configured. Please contact the couple.";
-      return;
-    }
-
-    const formData = getFormData();
-    const text =
-      `Hi! Here is my RSVP for Saumya & Archit's Wedding:\n\n` +
-      `*Name:* ${formData.name}\n` +
-      `*Status:* ${getAttendanceLabel(formData.attending)}\n` +
-      `*Email:* ${formData.email}\n` +
-      `*Phone:* ${formData.phone || "Not provided"}\n` +
-      `*Message:* ${formData.message || "None"}`;
-
-    whatsappButton.href =
-      `https://wa.me/${WHATSAPP_HOST_NUMBER}?text=${encodeURIComponent(text)}`;
-    formStatus.textContent =
-      "WhatsApp will open with your RSVP details. Tap Send in WhatsApp to submit it.";
-  });
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
-    if (!requireAttendance()) {
-      return;
-    }
-
-    if (honeypotInput && honeypotInput.value.trim()) {
-      formStatus.textContent = "We could not process this RSVP. Please try again.";
-      return;
-    }
-
-    const formData = getFormData();
-    submitButton.disabled = true;
-    formStatus.textContent = "Sending your RSVP...";
-
-    try {
-      const response = await fetch(RSVP_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ...formData,
-          website: honeypotInput ? honeypotInput.value.trim() : "",
-        }),
-      });
-
-      const result = await response.json().catch(() => null);
-      if (!response.ok || !result || result.success !== true) {
-        throw new Error(
-          result && result.error
-            ? result.error
-            : `RSVP endpoint returned HTTP ${response.status}.`,
-        );
-      }
-
-      formStatus.textContent = "Thank you! Your RSVP has been recorded.";
-    } catch (error) {
-      console.error("RSVP failed:", error);
-      formStatus.textContent =
-        "We could not send your RSVP to the spreadsheet. Please use WhatsApp instead.";
-    } finally {
-      submitButton.disabled = false;
+  const jotformEmbedHandler = document.createElement("script");
+  jotformEmbedHandler.src =
+    "https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js";
+  jotformEmbedHandler.async = true;
+  jotformEmbedHandler.addEventListener("load", () => {
+    if (typeof window.jotformEmbedHandler === "function") {
+      window.jotformEmbedHandler(
+        `iframe[id="${jotformIframe.id}"]`,
+        "https://form.jotform.com/",
+      );
     }
   });
+  document.head.append(jotformEmbedHandler);
 })();

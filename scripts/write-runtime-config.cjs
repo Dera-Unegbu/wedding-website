@@ -10,7 +10,7 @@ for (const envFilename of [".env.local", ".env"]) {
 
 const rawPhoneNumber = process.env.WHATSAPP_NUMBER || "";
 const whatsappNumber = rawPhoneNumber.replace(/\D/g, "");
-if (!/^\d{8,15}$/.test(whatsappNumber)) {
+if (rawPhoneNumber && !/^\d{8,15}$/.test(whatsappNumber)) {
   throw new Error("Set WHATSAPP_NUMBER to 8-15 digits, including the country code.");
 }
 
