@@ -175,6 +175,9 @@
       .JvXi-a_galleryHeading { font-size: clamp(2.5rem, 7vw, 4.2rem) !important; }
       .JvXi-a_rsvpCard { padding: clamp(24px, 5vw, 48px) !important; }
       .JvXi-a_rsvpHead h2 { font-size: clamp(2.25rem, 7vw, 3.5rem) !important; }
+      .wi-form-status { margin: 16px 0 0; text-align: center; }
+      .wi-form-status.is-success { color: #42633b; }
+      .wi-form-status.is-error { color: #9c2f25; }
       @media (max-width: 700px) {
         .wi-cover-card { height: min(52svh, 340px); min-height: 280px; }
         .wi-envelope-letter { inset: 9% 8%; }
@@ -724,73 +727,25 @@
   }
 
   const canonicalLink = document.querySelector('link[rel="canonical"]');
-  const shareUrl = new URL("/invite", window.location.origin);
-  if (canonicalLink) canonicalLink.href = shareUrl.href;
+  const shareUrl = "https://archit-saumya.netlify.app";
+  if (canonicalLink) canonicalLink.href = shareUrl;
   const openGraphUrl = document.querySelector('meta[property="og:url"]');
-  if (openGraphUrl) openGraphUrl.content = shareUrl.href;
+  if (openGraphUrl) openGraphUrl.content = shareUrl;
 
   const invitationTitle = "Saumya Misra & Archit Sharma";
-  const invitationMessage = `You're invited to ${invitationTitle}! ${shareUrl.href}`;
+  const invitationMessage = `You're invited to ${invitationTitle}! ${shareUrl}`;
   const encodedMessage = encodeURIComponent(invitationMessage);
   const whatsappLink = document.querySelector('a[href^="https://wa.me/"]');
-  const smsLink = document.querySelector('a[href^="sms:"]');
-  const emailLink = document.querySelector('a[href^="mailto:"]');
 
   if (whatsappLink) {
-    whatsappLink.href = `https://wa.me/?text=${encodedMessage}`;
-  }
-  if (smsLink) {
-    smsLink.href = `sms:?&body=${encodedMessage}`;
-  }
-  if (emailLink) {
-    emailLink.href = `mailto:?subject=${encodeURIComponent(invitationTitle)}&body=${encodedMessage}`;
+    const whatsappNumber = window.WEDDING_INVITATION_CONFIG?.whatsappNumber || "";
+    whatsappLink.href = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
   }
 
-  const copyLinkButton = Array.from(document.querySelectorAll("button")).find((button) =>
-    button.textContent.includes("Copy link"),
-  );
-  const shareButton = Array.from(document.querySelectorAll("button")).find((button) =>
-    button.textContent.trim() === "Share",
-  );
-  const shareStatus = document.createElement("span");
-  shareStatus.className = "sr-only";
-  shareStatus.setAttribute("role", "status");
-  shareStatus.setAttribute("aria-live", "polite");
-
-  if (copyLinkButton) {
-    copyLinkButton.after(shareStatus);
-    copyLinkButton.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(shareUrl.href);
-        shareStatus.textContent = "Invitation link copied.";
-      } catch (error) {
-        console.error("Could not copy the invitation link.", error);
-        shareStatus.textContent =
-          "Could not copy the link. Please copy the invitation URL from your browser.";
-      }
-    });
-  }
-
-  if (shareButton) {
-    shareButton.addEventListener("click", async () => {
-      if (!navigator.share) {
-        shareStatus.textContent =
-          "Use WhatsApp, SMS, or Email to share this invitation.";
-        return;
-      }
-
-      try {
-        await navigator.share({
-          title: invitationTitle,
-          text: invitationMessage,
-          url: shareUrl.href,
-        });
-      } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Could not share the invitation.", error);
-          shareStatus.textContent = "Could not open the share dialog.";
-        }
-      }
+  const footer = document.querySelector(".JvXi-a_footer");
+  if (footer) {
+    footer.querySelectorAll("a, button").forEach((action) => {
+      if (action !== whatsappLink) action.remove();
     });
   }
 
@@ -799,28 +754,77 @@
     return;
   }
 
-  const jotformIframe = document.createElement("iframe");
-  jotformIframe.id = "JotFormIFrame-263488472023056";
-  jotformIframe.title = "RSVP for Saumya and Archit";
-  jotformIframe.src = "https://form.jotform.com/263488472023056";
-  jotformIframe.loading = "lazy";
-  jotformIframe.referrerPolicy = "strict-origin-when-cross-origin";
-  jotformIframe.setAttribute("allowtransparency", "true");
-  jotformIframe.setAttribute("scrolling", "yes");
-  jotformIframe.style.cssText = "width:100%;height:1000px;border:0;";
-  form.replaceWith(jotformIframe);
+  const nameField = form.querySelector("#rsvp-name");
+  const phoneField = form.querySelector("#rsvp-phone");
+  const messageField = form.querySelector("#rsvp-message");
+  const attendanceButtons = Array.from(form.querySelectorAll("button[data-status]"));
+  const submitButton = form.querySelector('button[type="submit"]');
+  if (!nameField || !phoneField || !messageField || !attendanceButtons.length || !submitButton) {
+    console.error("Could not configure the RSVP form: required form fields are missing.");
+    return;
+  }
 
-  const jotformEmbedHandler = document.createElement("script");
-  jotformEmbedHandler.src =
-    "https://cdn.jotfor.ms/s/umd/latest/for-form-embed-handler.js";
-  jotformEmbedHandler.async = true;
-  jotformEmbedHandler.addEventListener("load", () => {
-    if (typeof window.jotformEmbedHandler === "function") {
-      window.jotformEmbedHandler(
-        `iframe[id="${jotformIframe.id}"]`,
-        "https://form.jotform.com/",
-      );
+  form.action = "https://formspree.io/f/xyejpedp";
+  form.method = "POST";
+  nameField.name = "name";
+  phoneField.name = "phone";
+  messageField.name = "message";
+
+  const attendanceField = document.createElement("input");
+  attendanceField.type = "hidden";
+  attendanceField.name = "attendance";
+  form.append(attendanceField);
+  const honeypotField = form.querySelector("#rsvp-website");
+  if (honeypotField) honeypotField.name = "_gotcha";
+
+  const formStatus = document.createElement("p");
+  formStatus.className = "wi-form-status";
+  formStatus.setAttribute("role", "status");
+  formStatus.setAttribute("aria-live", "polite");
+  form.after(formStatus);
+
+  attendanceButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      attendanceField.value = button.dataset.status;
+      attendanceButtons.forEach((option) => {
+        option.setAttribute("aria-pressed", String(option === button));
+      });
+    });
+  });
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    formStatus.className = "wi-form-status";
+    formStatus.textContent = "";
+    if (!attendanceField.value) {
+      formStatus.classList.add("is-error");
+      formStatus.textContent = "Please select whether you'll attend.";
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Sending...";
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      if (!response.ok) {
+        throw new Error(`Formspree returned HTTP ${response.status}.`);
+      }
+
+      form.reset();
+      attendanceButtons.forEach((button) => button.setAttribute("aria-pressed", "false"));
+      formStatus.classList.add("is-success");
+      formStatus.textContent = "Form sent";
+    } catch (error) {
+      console.error("Could not send the RSVP form.", error);
+      formStatus.classList.add("is-error");
+      formStatus.textContent = "We couldn't send your RSVP. Please try again.";
+    } finally {
+      submitButton.disabled = false;
+      submitButton.textContent = "Send RSVP";
     }
   });
-  document.head.append(jotformEmbedHandler);
 })();

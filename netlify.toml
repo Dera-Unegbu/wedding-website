@@ -7,6 +7,12 @@
   NODE_VERSION = "22"
 
 [[redirects]]
+  from = "/"
+  to = "/invite/gkdk/invitation-2/"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/api/rsvp"
   to = "/.netlify/functions/rsvp"
   status = 200
