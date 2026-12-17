@@ -262,7 +262,6 @@
       },
     };
 
-    const auspiciousCardImage = localAsset("couple-illustration.jpeg");
     const eventData = [
       {
         id: "tilak",
@@ -271,8 +270,8 @@
         description: "A warm beginning to our wedding celebrations",
         time: ["02:00 PM"],
         venue: venues.pristine,
-        image: auspiciousCardImage,
-        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
+        image: localAsset("tilak.jpeg"),
+        alt: "Illustration of the Tilak ceremony",
       },
       {
         id: "engagement",
@@ -282,8 +281,8 @@
         outfit: "Outfit: Shimmery & Glittery",
         time: ["07:00 PM onwards"],
         venue: venues.pristine,
-        image: auspiciousCardImage,
-        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
+        image: localAsset("engagement.jpeg"),
+        alt: "Illustration of the engagement celebration",
       },
       {
         id: "haldi",
@@ -293,8 +292,8 @@
         outfit: "Outfit: Light Yellow and Green",
         time: ["09:00 AM"],
         venue: venues.vatika,
-        image: auspiciousCardImage,
-        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
+        image: localAsset("haldi.jpeg"),
+        alt: "Illustration of the Haldi celebration",
       },
       {
         id: "vachanam",
@@ -303,8 +302,8 @@
         description: "The wedding celebration",
         time: ["Baraat Procession - 5:30 PM", "Jaimala - 9:00 PM", "WEDNESDAY, 27 JAN 2027 · Vidai - 8:00 AM"],
         venue: venues.vatika,
-        image: auspiciousCardImage,
-        alt: "Illustrated portrait of Saumya and Archit in wedding attire",
+        image: localAsset("wedding.jpeg"),
+        alt: "Illustration of the wedding celebration",
       },
     ];
 
